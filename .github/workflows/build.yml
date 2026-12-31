@@ -1,0 +1,35 @@
+
+name: Build Column Claude Mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'IronCloud.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Extract and Build
+        run: |
+          unzip -q IronCloud.zip -d project
+          cd project/IronCloud
+          gradle build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Column-Claude-Mod
+          path: project/IronCloud/build/libs/*.jar
