@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'IronCloud.zip'
+      - 'IronCloud-1.21.1.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -21,20 +21,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
 
-      - name: Extract IronCloud
+      - name: Verify ZIP file
         run: |
-          unzip -o IronCloud.zip -d project
+          test -f IronCloud-1.21.1.zip
+          unzip -t IronCloud-1.21.1.zip
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Extract Mod
+        run: |
+          mkdir -p project
+          unzip -o IronCloud-1.21.1.zip -d project
+
+      - name: Locate Gradle project
+        run: |
+          find project -name build.gradle -o -name build.gradle.kts
 
       - name: Build Mod
         working-directory: project/IronCloud
-        run: gradle build
+        run: |
+          gradle build --no-daemon
 
-      - name: Upload Mod
+      - name: Upload Mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: IronCloud-1.21.1
+          name: IronCloud-Minecraft-1.21.1
           path: project/IronCloud/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
